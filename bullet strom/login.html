@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BULLET STORM - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Bebas Neue', 'Segoe UI', sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+
+        body {
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* 3D Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Login Overlay */
+        .login-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .login-card {
+            background: rgba(20, 25, 40, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 50px 40px;
+            width: 90%;
+            max-width: 450px;
+            border: 3px solid #ff5500;
+            box-shadow: 0 0 60px rgba(255, 85, 0, 0.5);
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo h1 {
+            font-size: 72px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff5500, #ffaa00, #ff5500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255,85,0,0.5);
+            letter-spacing: 2px;
+        }
+
+        .logo p {
+            color: #aaa;
+            font-size: 16px;
+            letter-spacing: 4px;
+            margin-top: -10px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffaa00;
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #ff5500;
+            border-radius: 15px;
+            color: white;
+            font-size: 18px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 85, 0, 0.2);
+            border-color: #ffaa00;
+            box-shadow: 0 0 30px rgba(255,85,0,0.3);
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+
+        .remember-me input {
+            width: 20px;
+            height: 20px;
+            accent-color: #ff5500;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #ff5500, #ff3300);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 40px rgba(255, 85, 0, 0.6);
+        }
+
+        .logout-message {
+            text-align: center;
+            margin-top: 20px;
+            color: #ffaa00;
+            display: none;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: 2px solid #ff5500;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 30px;
+            backdrop-filter: blur(5px);
+        }
+
+        .game-version {
+            text-align: center;
+            margin-top: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Sound Toggle -->
+    <div class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</div>
+
+    <!-- Login Overlay -->
+    <div class="login-overlay">
+        <div class="login-card">
+            <div class="logo">
+                <h1>BULLET</h1>
+                <h1>STORM</h1>
+                <p>SHOOTING GAME</p>
+            </div>
+            
+            <div class="input-group">
+                <label>USERNAME</label>
+                <input type="text" id="player-name" placeholder="Enter username" value="">
+            </div>
+            
+            <div class="input-group">
+                <label>PASSWORD</label>
+                <input type="password" id="player-password" placeholder="Enter password" value="">
+            </div>
+            
+            <div class="remember-me">
+                <input type="checkbox" id="remember-me" checked>
+                <label for="remember-me">Remember me (stay logged in)</label>
+            </div>
+            
+            <button class="login-btn" onclick="login()">ENTER BATTLEFIELD</button>
+            
+            <div class="logout-message" id="logoutMessage">You have been logged out</div>
+            
+            <div class="game-version">
+                <span>VERSION 5.0 • STAYS LOGGED IN</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // Sound variables
+        let soundEnabled = true;
+        window.toggleSound = function() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        };
+
+        // Check if already logged in
+        if (localStorage.getItem('rememberMe') === 'true' && localStorage.getItem('playerName')) {
+            window.location.href = 'main.html';
+        }
+
+        // Setup Scene
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB);
+        scene.fog = new THREE.Fog(0x87CEEB, 20, 50);
+        
+        // Camera
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 5, 10);
+        camera.lookAt(0, 0, 0);
+        
+        // Renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+        
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+        
+        const sunLight = new THREE.DirectionalLight(0xffeedd, 1.5);
+        sunLight.position.set(20, 30, 10);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 50;
+        sunLight.shadow.camera.left = -20;
+        sunLight.shadow.camera.right = 20;
+        sunLight.shadow.camera.top = 20;
+        sunLight.shadow.camera.bottom = -20;
+        scene.add(sunLight);
+        
+        // Ground with grass texture effect
+        const groundGeometry = new THREE.CircleGeometry(30, 64);
+        const groundMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0x3d9e3d,
+            roughness: 0.8,
+            emissive: 0x112211
+        });
+        const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = 0;
+        ground.receiveShadow = true;
+        scene.add(ground);
+        
+        // Add grass patches
+        for (let i = 0; i < 200; i++) {
+            const grassGeo = new THREE.ConeGeometry(0.1, 0.3, 4);
+            const grassMat = new THREE.MeshStandardMaterial({ color: 0x2d8a2d });
+            const grass = new THREE.Mesh(grassGeo, grassMat);
+            
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.random() * 20;
+            grass.position.x = Math.cos(angle) * radius;
+            grass.position.z = Math.sin(angle) * radius;
+            grass.position.y = 0.15;
+            
+            grass.castShadow = true;
+            grass.receiveShadow = true;
+            grass.rotation.y = Math.random() * Math.PI;
+            scene.add(grass);
+        }
+        
+        // Add trees
+        function createTree(x, z) {
+            const group = new THREE.Group();
+            
+            // Trunk
+            const trunkGeo = new THREE.CylinderGeometry(0.4, 0.6, 2.5);
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
+            const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+            trunk.position.y = 1.25;
+            trunk.castShadow = true;
+            trunk.receiveShadow = true;
+            group.add(trunk);
+            
+            // Leaves
+            const leavesGeo = new THREE.ConeGeometry(1.2, 1.8, 8);
+            const leavesMat = new THREE.MeshStandardMaterial({ color: 0x2d8a2d });
+            const leaves = new THREE.Mesh(leavesGeo, leavesMat);
+            leaves.position.y = 2.5;
+            leaves.castShadow = true;
+            leaves.receiveShadow = true;
+            group.add(leaves);
+            
+            // More leaves
+            const leaves2Geo = new THREE.ConeGeometry(0.9, 1.2, 8);
+            const leaves2 = new THREE.Mesh(leavesGeo, leavesMat);
+            leaves2.position.y = 3.5;
+            leaves2.castShadow = true;
+            leaves2.receiveShadow = true;
+            group.add(leaves2);
+            
+            group.position.set(x, 0, z);
+            return group;
+        }
+        
+        // Add many trees
+        for (let i = 0; i < 30; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 8 + Math.random() * 15;
+            const x = Math.cos(angle) * radius;
+            const z = Math.sin(angle) * radius;
+            scene.add(createTree(x, z));
+        }
+        
+        // Add rocks
+        for (let i = 0; i < 20; i++) {
+            const rockGeo = new THREE.DodecahedronGeometry(0.3 + Math.random() * 0.5);
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x888888 });
+            const rock = new THREE.Mesh(rockGeo, rockMat);
+            
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 5 + Math.random() * 15;
+            rock.position.x = Math.cos(angle) * radius;
+            rock.position.z = Math.sin(angle) * radius;
+            rock.position.y = 0.2;
+            
+            rock.castShadow = true;
+            rock.receiveShadow = true;
+            scene.add(rock);
+        }
+        
+        // Add floating bullets
+        const bullets = [];
+        for (let i = 0; i < 20; i++) {
+            const bulletGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.6, 6);
+            const bulletMat = new THREE.MeshStandardMaterial({ 
+                color: 0xffaa00,
+                emissive: 0x442200
+            });
+            const bullet = new THREE.Mesh(bulletGeo, bulletMat);
+            
+            bullet.position.x = (Math.random() - 0.5) * 20;
+            bullet.position.y = Math.random() * 5;
+            bullet.position.z = (Math.random() - 0.5) * 20;
+            
+            bullet.rotation.x = Math.random() * Math.PI;
+            bullet.rotation.z = Math.random() * Math.PI;
+            
+            bullet.castShadow = true;
+            bullet.receiveShadow = true;
+            
+            bullet.userData = {
+                speed: 0.01,
+                rotSpeed: (Math.random() - 0.5) * 0.02
+            };
+            
+            scene.add(bullet);
+            bullets.push(bullet);
+        }
+        
+        // Add houses/buildings
+        function createHouse(x, z) {
+            const group = new THREE.Group();
+            
+            // Base
+            const baseGeo = new THREE.BoxGeometry(3, 2, 3);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0xaa8866 });
+            const base = new THREE.Mesh(baseGeo, baseMat);
+            base.position.y = 1;
+            base.castShadow = true;
+            base.receiveShadow = true;
+            group.add(base);
+            
+            // Roof
+            const roofGeo = new THREE.ConeGeometry(2, 1.5, 4);
+            const roofMat = new THREE.MeshStandardMaterial({ color: 0xaa4444 });
+            const roof = new THREE.Mesh(roofGeo, roofMat);
+            roof.position.y = 2.5;
+            roof.rotation.y = Math.PI/4;
+            roof.castShadow = true;
+            roof.receiveShadow = true;
+            group.add(roof);
+            
+            // Door
+            const doorGeo = new THREE.BoxGeometry(0.8, 1.2, 0.2);
+            const doorMat = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
+            const door = new THREE.Mesh(doorGeo, doorMat);
+            door.position.set(0, 0.6, 1.51);
+            door.castShadow = true;
+            group.add(door);
+            
+            group.position.set(x, 0, z);
+            return group;
+        }
+        
+        // Add houses
+        scene.add(createHouse(5, 5));
+        scene.add(createHouse(-5, -5));
+        scene.add(createHouse(8, -8));
+        scene.add(createHouse(-8, 8));
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotate bullets
+            bullets.forEach(bullet => {
+                bullet.rotation.y += bullet.userData.rotSpeed;
+            });
+            
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        // Handle resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+
+    <script>
+        // Check for logout message
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('logout') === 'true') {
+            document.getElementById('logoutMessage').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('logoutMessage').style.display = 'none';
+            }, 3000);
+        }
+
+        function login() {
+            const name = document.getElementById('player-name').value || 'WARRIOR';
+            const password = document.getElementById('player-password').value;
+            const rememberMe = document.getElementById('remember-me').checked;
+            
+            if (name && password) {
+                // Save login state
+                localStorage.setItem('playerName', name);
+                localStorage.setItem('playerCoins', '0');
+                localStorage.setItem('playerDiamonds', '0');
+                localStorage.setItem('playerCharacters', JSON.stringify(['assault']));
+                localStorage.setItem('playerGuns', JSON.stringify(['m4']));
+                localStorage.setItem('selectedCharacter', 'assault');
+                localStorage.setItem('selectedGun', 'm4');
+                localStorage.setItem('friends', JSON.stringify([]));
+                localStorage.setItem('friendRequests', JSON.stringify([]));
+                localStorage.setItem('rememberMe', rememberMe ? 'true' : 'false');
+                
+                window.location.href = 'main.html';
+            } else {
+                alert('Please enter username and password!');
+            }
+        }
+    </script>
+</body>
+</html>
